@@ -175,9 +175,10 @@ export default function Header() {
             <Link to="/profile" className={styles.userProfileLink} onClick={closeMenu}>
               <div className={styles.userProfile}>
                 <div className={styles.userAvatar}>
-                  {user.photoUrl && user.photoUrl.trim() !== '' ? (
-                    <img 
-                      src={getPhotoUrl(user.photoUrl)!} 
+                  {/* getPhotoUrl повертає null і для заглушки /images/placeholders/user.png — тоді показуємо ініціали */}
+                  {getPhotoUrl(user.photoUrl) ? (
+                    <img
+                      src={getPhotoUrl(user.photoUrl)!}
                       alt={`${user.firstName} ${user.lastName}`} 
                       className={styles.avatarImg}
                     />
