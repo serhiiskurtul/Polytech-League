@@ -29,7 +29,7 @@ public class PlayersController : ControllerBase
     public async Task<ActionResult<PlayerDto>> GetProfile(CancellationToken cancellationToken)
     {
         var userId = User.GetUserId();
-        var cacheKey = $"player_profile_{userId}";
+        var cacheKey = $"player_profile_user_{userId}";
         
         var cached = await _redisService.GetDataAsync<PlayerDto>(cacheKey);
         if (cached != null) return Ok(cached);
@@ -97,7 +97,7 @@ public class PlayersController : ControllerBase
             await _playerService.UpdateAsync(player.Id ?? 0, player, cancellationToken);
         }
 
-        var cacheKey = $"player_profile_{userId}";
+        var cacheKey = $"player_profile_user_{userId}";
         await _redisService.RemoveDataAsync(cacheKey);
 
         if (player != null && player.Id.HasValue)
@@ -126,7 +126,7 @@ public class PlayersController : ControllerBase
         // Fetch again to get the most up-to-date data
         var updated = await _playerService.GetByUserIdAsync(userId, cancellationToken);
         
-        var cacheKey = $"player_profile_{userId}";
+        var cacheKey = $"player_profile_user_{userId}";
         await _redisService.SetDataAsync(cacheKey, updated, TimeSpan.FromHours(24), "player_profiles_group");
 
         if (updated != null && updated.Id.HasValue)
@@ -162,7 +162,7 @@ public class PlayersController : ControllerBase
         await _redisService.SetDataAsync(cacheKey, player, TimeSpan.FromHours(24), "player_profiles_group");
         if (player.UserId.HasValue)
         {
-            var userCacheKey = $"player_profile_{player.UserId.Value}";
+            var userCacheKey = $"player_profile_user_{player.UserId.Value}";
             await _redisService.SetDataAsync(userCacheKey, player, TimeSpan.FromHours(24), "player_profiles_group");
         }
 
@@ -217,7 +217,7 @@ public class PlayersController : ControllerBase
 
             if (player.UserId.HasValue)
             {
-                var cacheKey = $"player_profile_{player.UserId.Value}";
+                var cacheKey = $"player_profile_user_{player.UserId.Value}";
                 await _redisService.RemoveDataAsync(cacheKey);
 
                 var userCacheKey = $"user_account_{player.UserId.Value}";
@@ -241,7 +241,7 @@ public class PlayersController : ControllerBase
 
             if (player.UserId.HasValue)
             {
-                var cacheKey = $"player_profile_{player.UserId.Value}";
+                var cacheKey = $"player_profile_user_{player.UserId.Value}";
                 await _redisService.RemoveDataAsync(cacheKey);
 
                 var userCacheKey = $"user_account_{player.UserId.Value}";
@@ -306,7 +306,7 @@ public class PlayersController : ControllerBase
         var req = requests.FirstOrDefault(r => r.Id == id);
         if (req != null)
         {
-            var cacheKey = $"player_profile_{req.UserId}";
+            var cacheKey = $"player_profile_user_{req.UserId}";
             await _redisService.RemoveDataAsync(cacheKey);
 
             var userCacheKey = $"user_account_{req.UserId}";
@@ -320,7 +320,7 @@ public class PlayersController : ControllerBase
 
                 if (targetPlayer.UserId.HasValue)
                 {
-                    var targetUserCacheKey = $"player_profile_{targetPlayer.UserId.Value}";
+                    var targetUserCacheKey = $"player_profile_user_{targetPlayer.UserId.Value}";
                     await _redisService.RemoveDataAsync(targetUserCacheKey);
 
                     var targetUserAccountCacheKey = $"user_account_{targetPlayer.UserId.Value}";
@@ -371,7 +371,7 @@ public class PlayersController : ControllerBase
 
             if (sourcePlayer.UserId.HasValue)
             {
-                var cacheKey = $"player_profile_{sourcePlayer.UserId.Value}";
+                var cacheKey = $"player_profile_user_{sourcePlayer.UserId.Value}";
                 await _redisService.RemoveDataAsync(cacheKey);
 
                 var userCacheKey = $"user_account_{sourcePlayer.UserId.Value}";
@@ -386,7 +386,7 @@ public class PlayersController : ControllerBase
 
             if (targetPlayer.UserId.HasValue)
             {
-                var cacheKey = $"player_profile_{targetPlayer.UserId.Value}";
+                var cacheKey = $"player_profile_user_{targetPlayer.UserId.Value}";
                 await _redisService.RemoveDataAsync(cacheKey);
 
                 var userCacheKey = $"user_account_{targetPlayer.UserId.Value}";
