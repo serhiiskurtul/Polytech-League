@@ -112,6 +112,7 @@ import {
 } from '@/entities/sport/api/tabletennis.api';
 import ArmwrestlingTournamentView from './components/ArmwrestlingTournamentView';
 import TeamSportsTournamentView from './components/TeamSportsTournamentView';
+import RacketMatchesPanel from './components/RacketMatchesPanel';
 
 import AthleticsTournamentView from './components/AthleticsTournamentView';
 import TournamentPodium from './components/TournamentPodium';
@@ -2704,7 +2705,21 @@ const TournamentViewPage = () => {
                       </div>
                     )}
 
-                    {activeTab === 'games' && (
+                    {/* Теніс і бадмінтон: свої матчі до 2 виграних партій, а не шахові партії */}
+                    {activeTab === 'games' && (isTableTennis || isBadminton) && (
+                      <div className={styles.tabContent}>
+                        <RacketMatchesPanel
+                          sport={isBadminton ? 'badminton' : 'table_tennis'}
+                          eventId={Number(id)}
+                          matches={(details as any)?.matches || []}
+                          players={sortedPlayers}
+                          isAdmin={isAdmin}
+                          onChanged={() => fetchTournament(true)}
+                        />
+                      </div>
+                    )}
+
+                    {activeTab === 'games' && !isTableTennis && !isBadminton && (
                       <div className={styles.tabContent}>
                         {isAdmin && (
                           <div style={{ background: '#f5f5f5', padding: '16px', borderRadius: '12px', marginBottom: '24px' }}>

@@ -54,8 +54,51 @@ public class BadmintonMatchService(
         
         _dbcontext.BadmintonMatches.Add(entity);
         await _dbcontext.SaveChangesAsync(cancellationToken);
-        
+
+        if (IsSingles(entity)) await RecalculateStandingsAsync(entity.EventId, cancellationToken);
         return entity;
+    }
+
+    public override async Task UpdateAsync(long id, BadmintonMatch newEntity, CancellationToken cancellationToken = default)
+    {
+        await base.UpdateAsync(id, newEntity, cancellationToken);
+        var match = await _dbcontext.BadmintonMatches.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
+        if (match != null && IsSingles(match)) await RecalculateStandingsAsync(match.EventId, cancellationToken);
+    }
+
+    public override async Task DeleteAsync(long id, CancellationToken cancellationToken = default)
+    {
+        var match = await _dbcontext.BadmintonMatches.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
+        await base.DeleteAsync(id, cancellationToken);
+        if (match != null && IsSingles(match)) await RecalculateStandingsAsync(match.EventId, cancellationToken);
+    }
+
+    private static bool IsSingles(BadmintonMatch m) => m.Player1Id != null && m.Player2Id != null;
+
+    // Очки учасників рахуються з особистих матчів: 1 за перемогу, місце — за очками та різницею партій
+    private async Task RecalculateStandingsAsync(long eventId, CancellationToken cancellationToken)
+    {
+        var matches = await _dbcontext.BadmintonMatches
+            .AsNoTracking()
+            .Where(m => m.EventId == eventId && m.Player1Id != null && m.Player2Id != null)
+            .Select(m => new RacketStandings.MatchResult(
+                m.Player1Id!.Value, m.Player2Id!.Value, m.HomeScore ?? 0, m.AwayScore ?? 0, m.WinnerPlayerId))
+            .ToListAsync(cancellationToken);
+
+        var table = RacketStandings.Calculate(matches);
+        var participants = await _dbcontext.BadmintonEventParticipants
+            .Where(p => p.EventId == eventId)
+            .ToListAsync(cancellationToken);
+
+        var rank = 1;
+        foreach (var playerId in RacketStandings.Order(table, participants.Select(p => p.PlayerId)))
+        {
+            var participant = participants.First(p => p.PlayerId == playerId);
+            participant.Points = table.TryGetValue(playerId, out var s) ? s.Points : 0;
+            participant.Rank = rank++;
+        }
+
+        await _dbcontext.SaveChangesAsync(cancellationToken);
     }
 
     protected override void UpdateValues(BadmintonMatch oldEntity, BadmintonMatch newEntity)
