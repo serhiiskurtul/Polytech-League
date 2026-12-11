@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using PolytechLeague.Domain.Entities;
 using PolytechLeague.Domain.Entities.Athletics;
+using PolytechLeague.Domain.Entities.Shared;
 using PolytechLeague.Application.Dto.GeneralDto;
 
 namespace PolytechLeague.Application.Dto.AthleticsDto;
@@ -91,6 +92,8 @@ public class AthleticsEventParticipantDto
     public long PlayerId { get; set; }
     public string? PlayerName { get; set; }
     public string? GroupName { get; set; }
+    // Без статусу фронт показував усіх учасників як «Відхилено»
+    public RegistrationStatus Status { get; set; } = RegistrationStatus.Approved;
 }
 
 public static class AthleticsDtoExtensions
@@ -192,7 +195,8 @@ public static class AthleticsDtoExtensions
         {
             PlayerId = participant.PlayerId,
             PlayerName = participant.PlayerFirstName != null ? $"{participant.PlayerFirstName} {participant.PlayerLastName}" : (participant.Player != null ? $"{participant.Player.FirstName} {participant.Player.LastName}" : "Unknown"),
-            GroupName = participant.GroupName ?? participant.Player?.Group
+            GroupName = participant.GroupName ?? participant.Player?.Group,
+            Status = participant.Status
         };
     }
 }
